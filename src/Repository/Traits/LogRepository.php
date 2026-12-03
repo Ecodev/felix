@@ -8,6 +8,7 @@ use Cake\Chronos\Chronos;
 use Doctrine\DBAL\ArrayParameterType;
 use Doctrine\ORM\EntityManager;
 use Doctrine\ORM\QueryBuilder;
+use Ecodev\Felix\Format;
 use Ecodev\Felix\Repository\LogRepository as LogRepositoryInterface;
 use Monolog\Level;
 use Monolog\LogRecord;
@@ -31,12 +32,12 @@ trait LogRepository
     {
         $data = [
             'level' => $record->level->value,
-            'message' => mb_substr($record->message, 0, 5000),
+            'message' => Format::truncate($record->message, 5000),
             'creation_date' => Chronos::instance($record->datetime)->toDateTimeString(),
             'creator_id' => $record->extra['creator_id'] ?? null,
             'url' => $record->extra['url'] ?? '',
-            'referer' => mb_substr($record->extra['referer'] ?? '', 0, 500),
-            'request' => $record->extra['request'] ?? '',
+            'referer' => Format::truncate($record->extra['referer'] ?? '', 500),
+            'request' => Format::truncate($record->extra['request'] ?? '', 65535),
             'ip' => $record->extra['ip'] ?? '',
             'context' => json_encode($record->context, JSON_THROW_ON_ERROR),
         ];
